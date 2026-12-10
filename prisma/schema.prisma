@@ -1,0 +1,72 @@
+// 従業員図鑑 DBスキーマ（03_データベース設計書 準拠）
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// ログインアカウント
+model User {
+  id           String   @id @default(cuid())
+  /// ログイン用メールアドレス（小文字化して保存）
+  email        String   @unique
+  /// bcryptjsでハッシュ化したパスワード（平文は保存しない）
+  passwordHash String
+  /// "admin" または "user"（src/lib/roles.ts で制約）
+  role         String   @default("user")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile Profile?
+}
+
+/// 事業部マスタ（物理削除せず isActive で無効化）
+model Division {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profiles Profile[]
+}
+
+/// スキルマスタ（物理削除せず isActive で無効化）
+model Skill {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profiles Profile[]
+}
+
+/// 従業員プロフィール
+model Profile {
+  id               String   @id @default(cuid())
+  name             String
+  divisionId       String
+  location         String
+  responsibilities String?
+  workHistory      String?
+  hobbies          String?
+  /// 顔写真の保存ファイル名のみ（ディレクトリは含まない）
+  photoFilename    String?
+  /// 紐付けアカウント（任意、本人判定に使用）
+  ownerUserId      String?  @unique
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  division Division @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+  owner    User?    @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  skills   Skill[]
+
+  @@index([divisionId])
+}

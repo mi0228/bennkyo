@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+/* 外部フォントは使わず、OS標準の日本語フォントを使う */
+@theme {
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+}
+
+body {
+  @apply bg-slate-100 text-slate-800 antialiased;
+}
